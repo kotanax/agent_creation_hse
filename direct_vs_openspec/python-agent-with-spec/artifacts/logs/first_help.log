@@ -1,0 +1,20 @@
+﻿usage: agent.py [-h] (--ping | --live | --replay) [--config CONFIG]
+                [--output OUTPUT]
+                [question]
+
+DemoDesk: учебный агент по документам. Python 3.11+, без зависимостей. --live
+обращается к Яндексу; --ping проверяет ключ; --replay воспроизводит
+зафиксированные решения модели и действительно выполняет локальные
+инструменты.
+
+positional arguments:
+  question
+
+options:
+  -h, --help       show this help message and exit
+  --ping
+  --live
+  --replay
+  --config CONFIG  Другой файл конфигурации для сравнения
+  --output OUTPUT  Сохранить результат и трассу в указанный JSON-файл
+ExitCode=0

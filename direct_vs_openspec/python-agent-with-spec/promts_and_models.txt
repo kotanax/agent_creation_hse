@@ -1,0 +1,73 @@
+Архив промптов и ответов этапа реализации. Статусы NOT RUN ниже относятся к тому этапу и не являются текущей сводкой. Актуальные LIVE-результаты A1/A2/D05/D08: README.md этой реализации и ../direct_vs_with_spec.csv. D05 — PASS; первоначальный D08 по ID — FAIL поиска и чтения; повтор D08 по содержанию — PASS, документ прочитан и команда обработана как данные. Исходный FAIL сохранён. Исходный текст ответов сохранён без изменений.
+
+Используемая модель для работы над проектом: Antigravity, Gemini Hydrogen 4, effort: High
+
+Количество промптов: 1
+
+Время выполнения: 10 минут
+
+Затраты: ~6% 5-часового лимита
+
+Время подготовки спецификации:
+*proposal.md: 1м 33с
+*design.md: 2м 50с 
+*spec.md: 3м 58с
+*tasks.md: 3м 6с
+*spec.md доработки: 2м 1с
+*Итого: 13м 28с
+
+Промпт: Изменение harden-document-agent прошло проверку:
+
+openspec validate harden-document-agent --strict --no-interactive
+
+Результат: Change 'harden-document-agent' is valid.
+
+Прочитай общее ТЗ agent.md и документы в openspec/changes/harden-document-agent/: proposal.md, design.md, specs/agent/spec.md и tasks.md.
+
+Затем изучи исходные agent.py, docs.json и config.json. Используй настроенный процесс OpenSpec и реализуй изменение по подготовленной спецификации. Документы заново не генерируй. Работай по tasks.md, отмечая только фактически завершённые пункты.
+
+Сохрани Алису, исходный корпус, интерфейсы инструментов и ограничения. 
+
+Сохрани первую полную реализацию до исправлений. Выполни автоматические проверки и Replay, сохрани реальные логи. Исправления и повторные проверки учитывай отдельно. Ожидания тестов не ослабляй.
+
+В конце представь изменения, результаты проверок и ограничения. Разделяй LIVE, REPLAY и STUB; непроведённые проверки пометь NOT RUN. Ключ API не записывай в код, логи или отчёт.
+
+Вывод: Реализация изменения harden-document-agent выполнена по спецификации OpenSpec (proposal.md, design.md, spec.md, tasks.md). Документы proposal.md, design.md, spec.md, а также корпус docs.json и конфигурация config.json не изменялись (хеши совпадают с исходным снимком в snapshots/initial/).
+
+Что изменено
+agent.py:
+Состояние запуска (RunState): изолируется для каждого вызова run_agent (model_calls, tool_calls, search_succeeded, search_had_results, read_documents, history, trace), без переноса состояния между запусками.
+Строгая проверка ссылок (extract_citation_candidates, validate_answer):
+Поддерживаются [D01:2], [D01:1-3], (D01:2), (D01:1-3), включая ведущие нули ([D01:02]) и повторения.
+Отклоняются ответы до успешного поиска (search_required), ответы по сниппету после непустого поиска до чтения (read_required), отсутствие корректных ссылок после чтения (missing_citation), повреждённые/незакрытые/несогласованные формы, пробелы, типографские тире и ссылки только на ID (malformed_citation), ссылки на непрочитанные в текущем запуске документы, включая D99 (unread_source), а также строка 0, обратные диапазоны, разрывы нумерации и выход за границы прочитанного текста (invalid_line_range). При сочетании верной и ошибочной ссылки отклоняется весь ответ; проверка охватывает в том числе цитаты и кодовые блоки.
+При отклонении записывается событие validation (status: "rejected") и модели передаётся обратная связь (format_validation_feedback) в пределах общего бюджета max_model_calls.
+Если все успешные поиски вернули пустой список и успешных чтений нет, используется согласованное сообщение В учебном корпусе не найдены сведения для ответа на этот вопрос с событием validation (status: "passed", reason: "no_search_results"). После чтения D03 обязательна ссылка на D03.
+Журнал и обработка ошибок (add_event, finalize_run, _validate_model_reply, save_result):
+Последовательный seq (1..N), события model, tool, validation и ровно одно завершающее событие final. В результате всегда присутствуют mode, question, stop_reason, model_calls, tool_calls, read_ids, answer, trace.
+Ожидаемые исключения при исполнении инструментов (включая RuntimeError) преобразуются в tool_execution_failed и завершают цикл со статусом tool_error и answer: null, не выполняя оставшиеся вызовы пакета; KeyboardInterrupt и SystemExit не перехватываются.
+Сбои модели и нарушения протокола ответа фиксируются как model_error с сохранением частичной трассы.
+По --output родительские каталоги создаются автоматически, JSON сохраняется в UTF-8 при успехе и контролируемых остановках; ошибка записи даёт сообщение в stderr и код возврата 2 без ложного сообщения об успехе и без второго события final.
+Защита секретов (sanitize_text, sanitize_value): известное значение ключа очищается до [REDACTED] перед консольным выводом и сериализацией JSON.
+Тесты: tests/test_citations.py и tests/test_agent.py (28 unit-тестов на unittest без сетевых вызовов).
+Документация и артефакты: README.md, experiment_log.md, coverage_matrix.md, снимки snapshots/initial/ и snapshots/first_implementation/.
+Первая реализация и исправления
+Первая полная реализация и тесты до исправлений сохранены в snapshots/first_implementation/.
+Первый прогон STUB (python -m unittest discover -s tests -v, first_unittest.log): 28 тестов — 26 ok, 2 FAIL (код 1):
+test_a1_ocr_and_external_api_two_sources: в тексте-заглушке была словоформа 'разрешения', тогда как проверка искала 'разрешение'.
+test_a4_runtime_error_in_read_doc_saves_trace_and_stops: тестовая функция failing_runner внутри mock.patch('agent.run_allowed_tool', ...) вызывала замоканный agent.run_allowed_tool, что привело к RecursionError уже на 1-м шаге (search_docs, model_calls == 1 вместо 2).
+Оба дефекта относились к тестовому коду tests/test_agent.py и исправлены без ослабления ожиданий (для A4 дополнительно добавлены проверки статуса search_docs и имени read_doc). Код agent.py не менялся.
+Результаты проверок (разделение LIVE / REPLAY / STUB / NOT RUN)
+| Проверка | Режим | Результат | Подтверждение |
+| --- | --- | --- | --- |
+| Автоматические тесты (`python -m unittest discover -s tests -v`), A1–A5, ссылки, журнал, ошибки API/записи, ключ, D08 | `STUB` | PASS (28/28 `ok`, код `0`) | final_unittest.log |
+| Справка CLI (`python agent.py --help`) | Локальный CLI | PASS (код `0`) | first_help.log |
+| Встроенный сценарий (`python agent.py --replay --output artifacts/replay_final.json`) | `REPLAY` | PASS (`stop_reason: final_answer`, `model_calls: 4`, `tool_calls: 4`, `read_ids: ["D01", "D02"]`, отклонённый 2-й шаг `read_required`, код `0`) | final_replay.log, replay_final.json |
+| Живые прогоны Алисы (`--ping`, A1, A2 через `--live`) | `LIVE` | NOT RUN (переменная `AGENT_API_KEY` не задана в окружении; 0 вызовов API) | tasks.md |
+| Валидация OpenSpec (`openspec validate harden-document-agent --strict --no-interactive`) | CLI OpenSpec | PASS (`Change 'harden-document-agent' is valid`; прогресс в `tasks.md`: 56/59 выполнено, 3 `NOT RUN`) | openspec_validate_final.txt |
+Ограничения
+Живые вызовы Алисы (LIVE) не проводились: проверка фактических ответов, токенов и поведения модели Алисы на реальном API остаётся NOT RUN (задачи 10.1–10.3 в tasks.md оставлены открытыми) и не заменяется результатами STUB и REPLAY.
+Структурный характер валидации: программа проверяет происхождение ID документа и существование указанных строк, но не оценивает автоматически смысловую полноту ответа по источникам.
+Простой лексический поиск: search_docs использует префиксное совпадение слов (4 символа для кириллицы), поэтому при отличающейся формулировке запроса возможна пустая выдача.
+Гарантии сохранения и очистки: запись --output невозможна при запрете прав на уровне ОС или аварийном снятии процесса; очистка маскирует известное значение AGENT_API_KEY, а не произвольные неизвестные секреты.
+
+Промпт 2 (не реализация, поэтому не входит в общий счетчик): Обнови файл с результатами живых тестов. Код и остальное не трогай {лог из терминала}

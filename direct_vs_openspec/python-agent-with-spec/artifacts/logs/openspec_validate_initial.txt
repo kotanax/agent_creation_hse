@@ -1,0 +1,2 @@
+﻿1.14.1
+Change 'harden-document-agent' is valid

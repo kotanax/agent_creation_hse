@@ -1,0 +1,163 @@
+{
+  "mode": "LIVE",
+  "question": "Сколько стоит лицензия DemoDesk?",
+  "stop_reason": "final_answer",
+  "model_calls": 3,
+  "tool_calls": 2,
+  "read_ids": [
+    "D03"
+  ],
+  "answer": " В учебном корпусе нет сведений о стоимости лицензии DemoDesk [D03:3].",
+  "trace": [
+    {
+      "seq": 1,
+      "event": "model",
+      "model_call": 1,
+      "step": 1,
+      "status": "success",
+      "reply": {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_2_0",
+            "type": "function",
+            "function": {
+              "name": "search_docs",
+              "arguments": "{\"query\":\"лицензия DemoDesk стоимость\"}"
+            }
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 280,
+        "total_tokens": 297,
+        "completion_tokens": 17,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seq": 2,
+      "event": "tool",
+      "model_call": 1,
+      "tool_call_id": "call_2_0",
+      "name": "search_docs",
+      "arguments": "{\"query\":\"лицензия DemoDesk стоимость\"}",
+      "status": "success",
+      "result": {
+        "documents": [
+          {
+            "id": "D03",
+            "title": "Ограничения учебного корпуса и FAQ",
+            "snippet": "DemoDesk — вымышленное приложение. Это синтетические учебные правила, а не документация Click’n’Translate.\nКорпус содержит восемь коротких д"
+          },
+          {
+            "id": "D02",
+            "title": "Отправка текста во внешний API",
+            "snippet": "Перед отправкой во внешний API уберите персональные и конфиденциальные сведения.\nУбедитесь, что у вас есть разрешение передавать этот матери"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 3,
+      "event": "model",
+      "model_call": 2,
+      "step": 2,
+      "status": "success",
+      "reply": {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_4_0",
+            "type": "function",
+            "function": {
+              "name": "read_doc",
+              "arguments": "{\"doc_id\":\"D03\"}"
+            }
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 412,
+        "total_tokens": 429,
+        "completion_tokens": 17,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seq": 4,
+      "event": "tool",
+      "model_call": 2,
+      "tool_call_id": "call_4_0",
+      "name": "read_doc",
+      "arguments": "{\"doc_id\":\"D03\"}",
+      "status": "success",
+      "result": {
+        "id": "D03",
+        "title": "Ограничения учебного корпуса и FAQ",
+        "version": "2026-10-25",
+        "lines": [
+          {
+            "line": 1,
+            "text": "DemoDesk — вымышленное приложение. Это синтетические учебные правила, а не документация Click’n’Translate."
+          },
+          {
+            "line": 2,
+            "text": "Корпус содержит восемь коротких документов. Агент читает только их."
+          },
+          {
+            "line": 3,
+            "text": "Тариф и цена лицензии в корпусе не указаны."
+          },
+          {
+            "line": 4,
+            "text": "Если сведений нет, ответ должен прямо сообщить об этом."
+          }
+        ]
+      }
+    },
+    {
+      "seq": 5,
+      "event": "model",
+      "model_call": 3,
+      "step": 3,
+      "status": "success",
+      "reply": {
+        "role": "assistant",
+        "content": " В учебном корпусе нет сведений о стоимости лицензии DemoDesk [D03:3]."
+      },
+      "usage": {
+        "prompt_tokens": 575,
+        "total_tokens": 593,
+        "completion_tokens": 18,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "seq": 6,
+      "event": "validation",
+      "model_call": 3,
+      "status": "passed",
+      "reasons": []
+    },
+    {
+      "seq": 7,
+      "event": "final",
+      "stop_reason": "final_answer",
+      "model_calls": 3,
+      "tool_calls": 2,
+      "read_ids": [
+        "D03"
+      ],
+      "has_answer": true
+    }
+  ]
+}

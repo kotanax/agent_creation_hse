@@ -1,0 +1,42 @@
+Используемая модель для создания документации, спецификации и консультаций по проекту: ChatGPT Sol 6.1, effort: High
+Используемая модель для работы над проектом: Gemini Hydrogen 4, effort: High
+
+Общие промпты (промпты для генераций кода и выводы моделей находятся в соответствующий папках проекта): 
+
+1. "Привет! У меня вот такое интересное задание. Я буду делать вариант 3 (самый сложный). Давай с тобой сформируем полный план действий. 
+
+Что у меня есть:
+1. Десктопный агент (через него будем кодить)
+2. Alice AI api (через него будем тестить)
+Я правильно понимаю, что мне нужно создать две копии python-agent и сделать два проекта в codex?
+
+Теперь напиши мне разбор что уже есть в python-agent и пошаговый план действий."
+
+2. "Окей, давай напишем бриф. Ответь быстро: предложи пять вариантов задач."
+
+3. "Я хочу сделать две правки. 1 и 5. буду передавать одинаковое тз оба раза. Сделай agent.md для проекта."
+
+4. "Сделай proposal.md"
+
+5. "Давай теперь desing.md"
+
+6. "теперь spec.md"
+
+7. "давай теперь все разделим на задачи и сделаем tasks.md 
+это последний документ, который нам надо подготовить?"
+
+8. "запустил openspec validate harden-document-agent --strict --no-interactive
+вывод:
+Change 'harden-document-agent' has issues
+⚠ [WARNING] agent/spec.md: ADDED "R17 Ordered structured trace": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+⚠ [WARNING] agent/spec.md: ADDED "R21 Secret-free output and untrusted documents": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+⚠ [WARNING] agent/spec.md: ADDED "R23 Evidence-based acceptance and unchanged scope": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+Next steps:
+  - Ensure change has deltas in specs/: use headers ## ADDED/MODIFIED/REMOVED/RENAMED Requirements
+  - Each requirement MUST include at least one #### Scenario: block
+  - Debug parsed deltas: openspec show harden-document-agent --json --deltas-only
+
+что нам надо поправить?"
+
+8. "Change 'harden-document-agent' is valid. Подготовь промпты для каждого прогона"
+
